@@ -1,6 +1,8 @@
 # KeyShot
 
-KeyShot is a **lightweight Windows desktop sound-effects app** built with Tauri 2. It plays a selected effect for each keyboard press, including while the app is unfocused or hidden in the system tray. Tauri uses Windows' WebView2 to render the interface instead of bundling a separate browser engine. The project combines a small native Rust layer with a vanilla HTML, CSS, and JavaScript frontend—no React or Electron.
+**Turn every keystroke into an arcade sound effect.**
+
+KeyShot is a lightweight Windows desktop sound-effects app built with Tauri 2. It plays a selected effect when a key is pressed, including while the app is unfocused or hidden in the system tray. Tauri uses Windows' WebView2 to render the interface instead of bundling a separate browser engine. The project combines a small native Rust layer with a vanilla HTML, CSS, and JavaScript frontend—no React or Electron.
 
 ## Features
 
@@ -19,7 +21,7 @@ KeyShot is a **lightweight Windows desktop sound-effects app** built with Tauri 
 | --- | --- |
 | **Tauri 2** | Packages the desktop app, creates its window and system tray, and connects the frontend with native functionality. |
 | **Rust** | Runs the native application and Windows global keyboard listener. |
-| **`rdev`** | Receives global key-press events. KeyShot uses the event to trigger playback; it does not store or transmit the key value. |
+| **`rdev`** | Receives global key-press events. The current native listener emits a keypress notification without including the key identity in that frontend event. |
 | **HTML and CSS** | Define and style the user interface. |
 | **Vanilla JavaScript (ES modules)** | Controls sound selection, volume, saved preferences, and local/global keyboard event handling. |
 | **WebView2** | Renders the frontend in the Windows desktop window. |
@@ -28,11 +30,12 @@ KeyShot is a **lightweight Windows desktop sound-effects app** built with Tauri 
 
 ## Download and install
 
-Download the latest Windows release from the [GitHub Releases page](https://github.com/asef-mahir/KeyShot/releases/latest). For most users, choose the **NSIS setup `.exe`**:
+Check the [GitHub Releases page](https://github.com/asef-mahir/KeyShot/releases) for published Windows builds and version-specific notes. If a release is available, choose the **NSIS setup `.exe`** for the usual interactive installation:
 
-1. Download `KeyShot_*_x64-setup.exe` from the release assets.
-2. Double-click it and follow the installer prompts.
-3. Launch KeyShot from the Windows Start menu.
+1. Download the `KeyShot_*_x64-setup.exe` asset from the selected release.
+2. Review the release notes and verify any published checksum before running it.
+3. Double-click the installer and follow the prompts.
+4. Launch KeyShot from the Windows Start menu.
 
 The MSI installer is an alternative for users or organizations that prefer Windows Installer packages. To uninstall KeyShot, open **Settings → Apps → Installed apps**, find **KeyShot**, and select **Uninstall**.
 
@@ -47,7 +50,11 @@ Clicking the window’s **X** hides KeyShot in the system tray; it does not exit
 3. Press **TEST SOUND** to check the current selection. This button also works while keyboard sounds are paused.
 4. Press any key to play the selected effect. Global keyboard triggers continue while KeyShot is unfocused or hidden in the tray.
 
-Sound selection, volume, and enabled state are stored locally in the WebView. KeyShot does not save or transmit the keys you press.
+### Keyboard-event handling and privacy
+
+Global keyboard monitoring is necessary for the background-trigger feature. In the current implementation, the Rust listener reacts to key-press events and emits a notification to the frontend without including the pressed key's identity in that notification. The frontend uses the notification to play the selected sound. Settings are stored in the local WebView storage.
+
+This describes the code path inspected for this release; it is not a formal security audit or a guarantee about every dependency, build, or future version. If you have privacy or security concerns, review the source before running the app.
 
 ## Run from source
 
@@ -82,6 +89,14 @@ Run the sound generator from the project root to regenerate the synthesized game
 python scripts/generate_sound_effects.py
 ```
 
-Generated WAV files are written to `src/assets/sounds/`. The downloaded audio files are also bundled locally; retain any attribution or license terms required by their original sources when redistributing them.
+Generated WAV files are written to `src/assets/sounds/`. Some bundled sound files are downloaded assets rather than outputs of the generator. Retain any attribution or license notices required by their original sources.
 
 KeyShot bundles the Orbitron font for offline use. Its SIL Open Font License is included at `src/assets/fonts/OFL.txt`.
+
+## Contributing
+
+Bug reports, usability feedback, and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a contribution.
+
+## License
+
+The project source code is offered under the MIT License; see [LICENSE](LICENSE). Third-party assets, including downloaded audio and fonts, may have separate terms and are not relicensed by the project's MIT License. Check each asset's notice before copying or redistributing it.
