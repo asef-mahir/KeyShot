@@ -17,7 +17,7 @@ Official references:
 
 Do not submit the existing unsigned NSIS EXE through the Store's EXE/MSI listing route expecting Microsoft to sign it. For that route, the publisher must sign the installer and its PE files with a certificate chaining to the Microsoft Trusted Root Program.
 
-The intended route is **MSIX package submission**, not the Store's external EXE installer listing.
+The intended route is **MSIX package submission**, not the Store's external EXE installer listing. Tauri's own Store page also documents the alternative EXE/MSI listing route; that route requires a CA-trusted signature on the installer and its PE files, so it does not meet the no-certificate-cost goal. Microsoft now documents packaging Tauri apps as MSIX with its WinApp CLI.
 
 ## 1. Create the free Store developer account
 
@@ -53,7 +53,7 @@ Follow Microsoft's [Tauri + winapp CLI guide](https://learn.microsoft.com/en-us/
 winapp init
 ```
 
-Use the exact package name and publisher identity from Partner Center. Set the entry point to the actual release executable produced by this repository (expected to be `keyshot-desktop.exe`, but verify the output). Keep the generated `Package.appxmanifest` and `Assets` in the repository after checking the values.
+Use the exact package identity and publisher value from Partner Center. Set the entry point to the actual release executable produced by this repository (expected to be `keyshot-desktop.exe`, but verify the output). Keep the generated `Package.appxmanifest` and `Assets` in the repository after checking the values. Tauri also requires its configured bundle publisher to be set to the Store publisher identity; the publisher display name must not be identical to the product name `KeyShot`. Do not guess either value.
 
 The manifest and visual assets are Store-specific. Do not copy placeholder publisher values into a production package.
 
@@ -70,7 +70,7 @@ Build the Tauri app and stage the release executable in a clean `dist` folder, t
 ```powershell
 npm run tauri build
 New-Item -ItemType Directory -Force dist | Out-Null
-Copy-Item .\\src-tauri\\target\\release\\keyshot-desktop.exe .\\dist\\
+Copy-Item .\src-tauri\target\release\keyshot-desktop.exe .\dist\
 winapp pack .\\dist --cert .\\devcert.pfx
 ```
 
@@ -89,7 +89,7 @@ Once the MSIX works correctly and its manifest matches the reserved Store identi
 1. Build the production MSIX using Microsoft's documented `winapp pack` workflow.
 2. Upload the MSIX in Partner Center and complete the Store listing, age rating, privacy declarations, screenshots, and certification questionnaire.
 3. Explain accurately that KeyShot listens for global key-press events to trigger sounds; the current native event forwarded to the frontend does not include the key identity. Do not describe it as a keylogger or claim a formal security audit.
-4. Submit for certification. Microsoft signs the accepted Store package.
+4. Submit for certification. Microsoft signs the accepted Store package. Bangladesh is listed among Microsoft Store consumer markets, but account onboarding and app certification still need to be completed.
 
 ## Distribution plan
 
@@ -99,4 +99,4 @@ Once the MSIX works correctly and its manifest matches the reserved Store identi
 
 ## Current status
 
-This repository has not yet been configured with a production Store publisher identity or validated MSIX. Those values must come from the owner's Partner Center account. The first implementation milestone is account reservation and local MSIX packaging/testing; only then should we automate Store packaging in GitHub Actions.
+This repository has not yet been configured with a production Store publisher identity or validated MSIX. Those values must come from the owner's Partner Center account. The free individual developer onboarding is intended for non-commercial hobby projects and requires government-ID/selfie verification. The first implementation milestone is account registration, app reservation, and local MSIX packaging/testing; only then should we automate Store packaging in GitHub Actions. Store certification is not guaranteed, and the app's global keyboard listener and tray behavior must be tested in the packaged build.
