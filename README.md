@@ -30,14 +30,24 @@ KeyShot is a lightweight Windows desktop sound-effects app built with Tauri 2. I
 
 ## Download and install
 
-Check the [GitHub Releases page](https://github.com/asef-mahir/KeyShot/releases) for published Windows builds and version-specific notes. If a release is available, choose the **NSIS setup `.exe`** for the usual interactive installation:
+**Download KeyShot from [GitHub Releases](https://github.com/asef-mahir/KeyShot/releases).** Open the latest release and download the Windows **NSIS setup `.exe`** asset (the filename ends in `-setup.exe`).
 
-1. Download the `KeyShot_*_x64-setup.exe` asset from the selected release.
-2. Review the release notes and verify any published checksum before running it.
-3. Double-click the installer and follow the prompts.
+1. Download the NSIS setup file from the release assets.
+2. (Optional) Verify its SHA-256 checksum against the `SHA256SUMS.txt` file attached to releases published after this checksum workflow is enabled. See [Verify a download](#verify-a-download) below.
+3. Double-click the installer and follow the setup prompts.
 4. Launch KeyShot from the Windows Start menu.
 
-The MSI installer is an alternative for users or organizations that prefer Windows Installer packages. To uninstall KeyShot, open **Settings → Apps → Installed apps**, find **KeyShot**, and select **Uninstall**.
+To uninstall KeyShot, open **Settings → Apps → Installed apps**, find **KeyShot**, and select **Uninstall**.
+
+### Verify a download
+
+For releases published after the checksum workflow is enabled, a `SHA256SUMS.txt` file is attached automatically. To check the installer in PowerShell, open PowerShell in the folder containing the downloaded installer and run:
+
+```powershell
+Get-FileHash .\KeyShot_*_x64-setup.exe -Algorithm SHA256
+```
+
+Compare the displayed hash with the matching filename in `SHA256SUMS.txt`. A matching hash confirms the downloaded file matches the file whose checksum was published with that release.
 
 ### Tray behavior
 
